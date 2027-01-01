@@ -1,0 +1,77 @@
+[package]
+name = "kage"
+version = "0.0.370-rc2"
+edition = "2024"
+description = "Multi-agent Telegram bot framework"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "kage"
+path = "src/lib.rs"
+
+[[bin]]
+name = "kage"
+path = "src/main.rs"
+
+[dependencies]
+tempfile = "3"
+libc = "0.2"  # proc_tree: kill a timed-out turn's whole process tree
+# core
+serde = { version = "1", features = ["derive"] }
+serde_yaml = "0.9"
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# async runtime — needed by TG bot + LLM clients
+tokio = { version = "1", features = ["full"] }
+async-trait = "0.1"
+
+# datetime
+chrono = { version = "0.4", features = ["serde"] }
+
+# regex (reviewer scanner + frontmatter)
+regex = "1"
+
+# yaml / markdown frontmatter parsing
+gray_matter = "0.2"
+
+# HTTP client (LLM API calls)
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots-no-provider", "json", "multipart"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum"] }
+ring = "0.17"
+base64 = "0.22"
+
+# Telegram bot
+reqwest11 = { package = "reqwest", version = "0.11", default-features = false }
+teloxide = { version = "0.12", features = ["macros"] }
+
+# voice call gateway (src/voice_call): local page + websocket relay to a live
+# speech model. hyper serves the page and upgrades the browser's websocket;
+# tokio-tungstenite speaks websocket on both sides (TLS config from src/http.rs).
+hyper = { version = "0.14", features = ["server", "http1"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "__rustls-tls"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+webpki-roots = "1"
+
+# audit retention gzip
+flate2 = "1"
+
+# teloxide's native-tls backend uses OpenSSL on these targets.
+[target.'cfg(not(any(target_os = "windows", target_vendor = "apple")))'.dependencies]
+openssl = { version = "0.10", features = ["vendored"] }
+
+[dev-dependencies]
+# Generate ephemeral signing keys in memory during tests.
+openssl = { version = "0.10", features = ["vendored"] }
+tokio-rustls = { version = "0.26", default-features = false }
+tokio-test = "0.4"
+pretty_assertions = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true

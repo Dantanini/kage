@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  pr-branch-guard:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check source branch
+        env:
+          HEAD: ${{ github.head_ref }}
+        run: |
+          if [[ "$HEAD" == "develop" || "$HEAD" == hotfix/* ]]; then
+            echo "✅ Allowed: $HEAD → main"
+          else
+            echo "❌ Only develop and hotfix/* can open PRs to main. Got: $HEAD"
+            exit 1
+          fi
+
+  # Require a changelog fragment for source and tooling changes.
+  version-gate:
+    if: github.event_name == 'pull_request' && github.base_ref == 'develop'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Base ref must exist (guards the gate itself)
+        run: git rev-parse --verify "origin/${{ github.base_ref }}"
+      - name: Version fragment (changelog.d) gate
+        # GH_TOKEN: the gate lists OPEN PRs to refuse a version number another
+        # PR already took. Without it that check degrades to a warning.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/check_version_bump.sh "origin/${{ github.base_ref }}"
+
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests
+        run: pytest tests/ -v --tb=short

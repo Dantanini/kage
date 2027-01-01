@@ -1,0 +1,41 @@
+version: 1
+
+roles:
+  owner:
+    chat_id: -1001234567890    # Your forum supergroup ID
+    user_id: 100000001         # Your Telegram user ID
+    full_access: true
+
+# Names come from <data_dir>/skills/<name>/SKILL.md, for example [summarize-meeting].
+agent_defaults:
+  allowed_skills: []
+
+agents:
+  - name: supervisor
+    repo_path: ./agents/supervisor
+    thread_id: 6              # The supervisor topic ID
+    persistent_session: true
+    boundary:
+      allowed_roles: [owner]
+      cannot_share_with: []
+      # Omit allowed_skills to inherit, or set a list to override (including []).
+
+kokoro:
+  path: ./kokoro
+  origin_field_required: true
+
+routing:
+  classifier_model: gemini-2.5-flash
+  reviewer_model: gpt-5-codex
+  confidence_high: 0.85
+  confidence_medium: 0.60
+  fallback_agent: supervisor
+  supervisor_agent: supervisor
+
+reviewer:
+  pii_patterns_file: ./reviewer/pii_patterns.yaml
+
+audit: {}
+admin:
+  command_prefix: /admin
+  enabled_actions: []

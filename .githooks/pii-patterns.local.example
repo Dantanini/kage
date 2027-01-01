@@ -1,0 +1,13 @@
+# PII guard pattern list — template.
+#
+# Copy this file to `.githooks/pii-patterns.local` (gitignored) and fill
+# in the real identifiers the pre-commit PII guard should block from
+# being committed into framework code. Format: ONE line, an ERE
+# alternation (joined by `|`):
+#
+#   <chat_id>|<chat_id>|<nickname>|<handle>|<company_codename>
+#
+# The committed hook reads only `.local` (never this `.example`), so the
+# actual sensitive strings stay out of git history. If `.local` is
+# absent the PII layer is skipped.
+0000000000|placeholder_nickname|placeholder_handle

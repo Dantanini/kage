@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>【換成報告標題】</title>
+
+<!-- Self-contained, mobile-first report template. -->
+
+<style>
+:root{
+  --bg:#fbfaf8; --card:#fff; --soft:#f4f2ee;
+  --ink:#1f1c18; --ink2:#5c564d; --ink3:#736d62;
+  --line:#e6e2da; --accent:#b4643f; --accent-soft:#f6e4dc;
+  --ok:#2f7d4f; --warn:#b06a00; --bad:#bf3428;
+  --r:12px; --shadow:0 1px 3px rgba(31,28,24,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#151412; --card:#1e1c1a; --soft:#252320;
+    --ink:#eceae6; --ink2:#a8a29a; --ink3:#918b81;
+    --line:#332f2b; --accent:#e08a63; --accent-soft:#3a2a22;
+    --ok:#5cc98a; --warn:#e8a44a; --bad:#ff7b6e;
+    --shadow:0 1px 3px rgba(0,0,0,.3);
+  }
+}
+/* 檢視者的主題切換必須贏過系統偏好，兩個方向都要。 */
+:root[data-theme=dark]{
+  --bg:#151412; --card:#1e1c1a; --soft:#252320;
+  --ink:#eceae6; --ink2:#a8a29a; --ink3:#918b81;
+  --line:#332f2b; --accent:#e08a63; --accent-soft:#3a2a22;
+  --ok:#5cc98a; --warn:#e8a44a; --bad:#ff7b6e;
+}
+:root[data-theme=light]{
+  --bg:#fbfaf8; --card:#fff; --soft:#f4f2ee;
+  --ink:#1f1c18; --ink2:#5c564d; --ink3:#736d62;
+  --line:#e6e2da; --accent:#b4643f; --accent-soft:#f6e4dc;
+  --ok:#2f7d4f; --warn:#b06a00; --bad:#bf3428;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink);
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding:0 0 4rem; overflow-x:hidden;
+}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1rem}
+
+/* ── ① 結論列：進來第一眼就知道結果，不用捲 ───────────────────── */
+.hero{padding:1.6rem 0 1.1rem}
+.hero .kicker{color:var(--ink3);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{font-size:1.45rem;line-height:1.35;margin:.35rem 0 .5rem;font-weight:700}
+.hero .lead{color:var(--ink2);font-size:1rem}
+
+/* ── 導覽列：section 多的時候才放，黏在頂端方便跳 ────────────────── */
+nav{position:sticky;top:0;z-index:10;background:var(--bg);
+    border-bottom:1px solid var(--line);padding:.5rem 0}
+nav .scroll{display:flex;gap:.4rem}
+nav a{flex:0 0 auto;color:var(--ink2);text-decoration:none;font-size:.85rem;
+      padding:.35rem .7rem;border:1px solid var(--line);border-radius:99px;background:var(--card)}
+nav a:active{background:var(--accent-soft);color:var(--accent)}
+
+/* ── ② 關鍵數字：一眼掃完，不要塞進句子裡 ─────────────────────── */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.6rem;margin:1rem 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+      padding:.7rem .85rem;box-shadow:var(--shadow)}
+.stat .label{color:var(--ink3);font-size:.78rem}
+.stat .value{font-size:1.25rem;font-weight:700;margin-top:.15rem;
+             font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat .note{color:var(--ink2);font-size:.78rem;margin-top:.1rem}
+.up{color:var(--ok)} .down{color:var(--bad)} .flat{color:var(--ink2)}
+
+/* ── 卡片：一張卡一件事。不要把五件事塞進同一個 bullet ────────── */
+section{margin:1.8rem 0}
+section>h2{font-size:1.05rem;margin:0 0 .7rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+      padding:.9rem 1rem;margin:.6rem 0;box-shadow:var(--shadow)}
+.card h3{font-size:.95rem;margin:0 0 .3rem}
+.card p{color:var(--ink2);font-size:.92rem}
+.tag{display:inline-block;font-size:.72rem;padding:.12rem .5rem;border-radius:99px;
+     background:var(--soft);color:var(--ink2);margin-right:.3rem}
+.tag.ok{background:var(--accent-soft);color:var(--ok)}
+.tag.bad{color:var(--bad)}
+
+/* ── ③ 要做什麼：跟「發生什麼事」分開 ──────────────────────── */
+.todo{border-left:3px solid var(--accent);background:var(--soft);
+      border-radius:0 var(--r) var(--r) 0;padding:.8rem 1rem;margin:.6rem 0}
+.todo li{margin:.25rem 0 .25rem 1.1rem}
+
+/* ── ④ 推導與證據：收起來，想看的人自己點 ─────────────────── */
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+        margin:.5rem 0;overflow:hidden}
+details>summary{cursor:pointer;padding:.7rem 1rem;font-size:.9rem;color:var(--ink2);
+                list-style:none;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"展開";color:var(--ink3);font-size:.78rem;flex:0 0 auto}
+details[open]>summary::after{content:"收合"}
+details[open]>summary{border-bottom:1px solid var(--line);color:var(--ink)}
+details .body{padding:.85rem 1rem}
+
+/* ── 寬內容一律自己捲，body 永遠不橫向捲 ────────────────────── */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:min-content}
+th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--ink3);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+code{background:var(--soft);padding:.1em .35em;border-radius:4px;font-size:.85em;
+     font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:var(--soft);padding:.7rem .9rem;border-radius:var(--r);overflow-x:auto}
+
+/* ── 圖表：內嵌 SVG。不用 Chart.js 之類的函式庫，理由見檔頭第 1 點 ── */
+.chart{width:100%;height:auto;display:block}
+.chart .bar{fill:var(--accent)}
+.chart .axis{stroke:var(--line);stroke-width:1}
+.chart .lbl{fill:var(--ink3);font-size:11px}
+.chart .val{fill:var(--ink);font-size:11px;font-weight:600}
+
+/* ── 分頁：同一件事的不同切面，用純 CSS 做，不需要 JS ────────── */
+.tabs{display:flex;gap:.35rem;margin:.6rem 0;overflow-x:auto}
+.tabs label{flex:0 0 auto;font-size:.85rem;padding:.35rem .8rem;border-radius:99px;
+            border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer}
+.tabs input{display:none}
+.tabs input:checked+label{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.panel{display:none}
+.panel.on{display:block}
+
+footer{color:var(--ink3);font-size:.8rem;margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}
+</style>
+
+<div class="wrap">
+
+  <!-- ① 結論列：兩行內講完「這次要知道的一件事」。不是標題，是答案。 -->
+  <div class="hero">
+    <div class="kicker">【報告類型 · 日期】</div>
+    <h1>【一句話結論。看完這行就知道結果，不用往下捲。】</h1>
+    <p class="lead">【一句補充：為什麼、或接下來要注意什麼。沒有就刪掉。】</p>
+  </div>
+
+  <!-- 只有 3 個以上 section 才放導覽列，否則刪掉 -->
+  <nav><div class="scroll">
+    <a href="#s1">【區塊一】</a><a href="#s2">【區塊二】</a><a href="#s3">【區塊三】</a>
+  </div></nav>
+
+  <!-- ② 關鍵數字：3～6 個。標籤在上、數值在下，掃過去就懂 -->
+  <div class="stats">
+    <div class="stat"><div class="label">【標籤】</div><div class="value up">【數值】</div><div class="note">【一句話】</div></div>
+    <div class="stat"><div class="label">【標籤】</div><div class="value">【數值】</div></div>
+    <div class="stat"><div class="label">【標籤】</div><div class="value down">【數值】</div></div>
+  </div>
+
+  <!-- ③ 要做什麼：有才放。動詞開頭，跟「發生什麼事」分開 -->
+  <div class="todo">
+    <strong>要做的事</strong>
+    <ul><li>【動詞開頭的一句話】</li><li>【動詞開頭的一句話】</li></ul>
+  </div>
+
+  <section id="s1">
+    <h2>【區塊標題】</h2>
+
+    <!-- 一張卡一件事。需要「公式＋但書＋結論」的，那是一個 details，不是一張卡 -->
+    <div class="card">
+      <h3>【重點】</h3>
+      <p>【說明。粗體一段最多用一次，用在最關鍵那個詞——粗體一多就等於沒有粗體。】</p>
+    </div>
+
+    <!-- ④ 推導、證據、原始數字 → 收合。預設關著 -->
+    <details>
+      <summary>【怎麼算出來的】</summary>
+      <div class="body">
+        <div class="scroll"><table>
+          <tr><th>【項目】</th><th>【值】</th></tr>
+          <tr><td>【…】</td><td class="num">【…】</td></tr>
+        </table></div>
+      </div>
+    </details>
+  </section>
+
+  <section id="s2">
+    <h2>【有數字趨勢時放圖】</h2>
+    <!-- 純 SVG 長條圖。viewBox + preserveAspectRatio 讓它自己縮放。
+         柱子的 y/height 自己算：y = 100 - 值/最大值*80，height 同理。 -->
+    <svg class="chart" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid meet" role="img" aria-label="【圖表說明】">
+      <line class="axis" x1="30" y1="100" x2="290" y2="100"/>
+      <rect class="bar" x="45"  y="40" width="34" height="60" rx="3"/>
+      <rect class="bar" x="105" y="25" width="34" height="75" rx="3"/>
+      <rect class="bar" x="165" y="62" width="34" height="38" rx="3"/>
+      <rect class="bar" x="225" y="15" width="34" height="85" rx="3"/>
+      <text class="val" x="62"  y="34" text-anchor="middle">【值】</text>
+      <text class="val" x="122" y="19" text-anchor="middle">【值】</text>
+      <text class="val" x="182" y="56" text-anchor="middle">【值】</text>
+      <text class="val" x="242" y="9"  text-anchor="middle">【值】</text>
+      <text class="lbl" x="62"  y="113" text-anchor="middle">【標籤】</text>
+      <text class="lbl" x="122" y="113" text-anchor="middle">【標籤】</text>
+      <text class="lbl" x="182" y="113" text-anchor="middle">【標籤】</text>
+      <text class="lbl" x="242" y="113" text-anchor="middle">【標籤】</text>
+    </svg>
+  </section>
+
+  <section id="s3">
+    <h2>【同一件事的不同切面時用分頁】</h2>
+    <!-- 純 CSS 分頁：radio + :checked。不需要 JS，離線一樣能用。
+         同一頁若有多組分頁，name 要各自不同。 -->
+    <div class="tabs">
+      <input type="radio" name="t" id="t1" checked><label for="t1">【切面一】</label>
+      <input type="radio" name="t" id="t2"><label for="t2">【切面二】</label>
+    </div>
+    <div class="panel on"><div class="card"><p>【切面一的內容】</p></div></div>
+    <div class="panel"><div class="card"><p>【切面二的內容】</p></div></div>
+  </section>
+
+  <footer>【產生時間 · 資料來源 · 有哪些是推估而非查證】</footer>
+</div>
+
+<script>
+// 純 CSS 分頁沒辦法選到「後面的兄弟元素」，所以用這幾行補。
+// 這是整份檔案唯一的 JS，沒有它頁面照樣可讀（第一個分頁會顯示）。
+document.querySelectorAll('.tabs').forEach(function (tabs) {
+  var panels = [];
+  var n = tabs.nextElementSibling;
+  while (n && n.classList.contains('panel')) { panels.push(n); n = n.nextElementSibling; }
+  tabs.querySelectorAll('input').forEach(function (input, i) {
+    input.addEventListener('change', function () {
+      panels.forEach(function (p, j) { p.classList.toggle('on', i === j); });
+    });
+  });
+});
+</script>
+</html>

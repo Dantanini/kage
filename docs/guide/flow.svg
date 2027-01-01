@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="576" height="784" viewBox="0 0 576 784" role="img" aria-labelledby="kage-flow-title kage-flow-desc" lang="en"><title id="kage-flow-title">From a topic to a reply</title><desc id="kage-flow-desc">Telegram delivers a message. The host resolves the topic and role, loads the workspace and calls a dispatcher. A configured model may receive context. Delivery streams and finalizes messages in the topic.</desc>
+<style>
+    svg{--ink:#1f1c18;--paper:#fbfaf8;--panel:#f4f2ee;--muted:#5c564d;--rule:#d3cec6;--accent:#b4643f;--tint:#f6e4dc;--link:#5e7a9b}
+    @media(prefers-color-scheme:dark){svg{--ink:#eceae6;--paper:#151412;--panel:#252320;--muted:#a8a29a;--rule:#514e49;--accent:#e08a63;--tint:#3a2a22;--link:#82a0c0}}
+    text{font-family:system-ui,"Noto Sans CJK TC",sans-serif}
+    .code{font-family:ui-monospace,"DejaVu Sans Mono",monospace}
+    </style><defs>
+<marker id="arrow-muted" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="var(--muted)"/></marker>
+<marker id="arrow-link" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="var(--link)"/></marker>
+<marker id="arrow-accent" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="var(--accent)"/></marker>
+</defs><rect width="576" height="784" fill="var(--paper)"/>
+<text x="28" y="36" text-anchor="start" font-size="16" font-weight="700" fill="var(--muted)">KAGE    /    LIVE MESSAGE PATH</text>
+<text x="28" y="80" text-anchor="start" font-size="32" font-weight="700" fill="var(--ink)">From a topic to a reply</text>
+<rect x="64" y="216" width="484" height="464" rx="8" fill="var(--panel)" stroke="var(--rule)" stroke-width="2" stroke-dasharray="8 4"/>
+<text x="264" y="248" text-anchor="start" font-size="16" font-weight="700" fill="var(--muted)">SELF-HOSTED  /  RUST</text>
+<path d="M 216 184 V 272" stroke="var(--link)" stroke-width="2" fill="none" marker-end="url(#arrow-link)"/>
+<path d="M 216 352 V 412" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#arrow-muted)"/>
+<path d="M 344 300 H 372" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#arrow-muted)"/>
+<path d="M 372 328 H 344" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#arrow-muted)" stroke-dasharray="6 4"/>
+<path d="M 344 440 H 372" stroke="var(--link)" stroke-width="2" fill="none" marker-end="url(#arrow-link)"/>
+<path d="M 372 468 H 344" stroke="var(--link)" stroke-width="2" fill="none" marker-end="url(#arrow-link)" stroke-dasharray="6 4"/>
+<path d="M 216 492 V 552" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#arrow-muted)"/>
+<path d="M 88 592 H 36 Q 28 592 28 584 V 152 Q 28 144 36 144 H 88" stroke="var(--link)" stroke-width="2" fill="none" marker-end="url(#arrow-link)" stroke-dasharray="6 4"/>
+<rect x="88" y="108" width="436" height="76" rx="8" fill="var(--paper)" stroke="var(--link)" stroke-width="2" />
+<text x="104" y="140" text-anchor="start" font-size="24" font-weight="700" fill="var(--ink)">Telegram topic</text>
+<text x="104" y="168" text-anchor="start" font-size="20" font-weight="400" fill="var(--muted)">Sender, topic and message</text>
+<rect x="88" y="272" width="256" height="80" rx="8" fill="var(--tint)" stroke="var(--accent)" stroke-width="2" />
+<text x="104" y="304" text-anchor="start" font-size="20" font-weight="700" fill="var(--ink)">Route &amp; authorize</text>
+<text x="104" y="332" text-anchor="start" font-size="16" font-weight="500" fill="var(--muted)">Topic and role</text>
+<rect x="88" y="412" width="256" height="80" rx="8" fill="var(--paper)" stroke="var(--rule)" stroke-width="2" />
+<text x="104" y="444" text-anchor="start" font-size="20" font-weight="700" fill="var(--ink)">Dispatch</text>
+<text x="104" y="472" text-anchor="start" font-size="16" font-weight="500" fill="var(--muted)">Vendor contract</text>
+<rect x="372" y="272" width="152" height="80" rx="8" fill="var(--paper)" stroke="var(--rule)" stroke-width="2" />
+<text x="448" y="304" text-anchor="middle" font-size="20" font-weight="650" fill="var(--ink)">Workspace</text>
+<text x="448" y="332" text-anchor="middle" font-size="16" font-weight="500" fill="var(--muted)">Agent notes</text>
+<rect x="372" y="412" width="152" height="80" rx="8" fill="var(--paper)" stroke="var(--link)" stroke-width="2" />
+<text x="448" y="444" text-anchor="middle" font-size="20" font-weight="650" fill="var(--ink)">Adapter</text>
+<text x="448" y="472" text-anchor="middle" font-size="16" font-weight="500" fill="var(--muted)">Local client</text>
+<text x="88" y="388" text-anchor="start" font-size="16" font-weight="400" fill="var(--muted)" class="code">pipeline.rs</text>
+<text x="88" y="528" text-anchor="start" font-size="16" font-weight="400" fill="var(--muted)" class="code">stream.rs</text>
+<rect x="88" y="552" width="436" height="84" rx="8" fill="var(--paper)" stroke="var(--rule)" stroke-width="2" />
+<text x="104" y="584" text-anchor="start" font-size="24" font-weight="700" fill="var(--ink)">Deliver &amp; finalize</text>
+<text x="104" y="612" text-anchor="start" font-size="20" font-weight="400" fill="var(--muted)">Track sent text and message IDs</text>
+<path d="M28 708H548" stroke="var(--rule)" />
+<text x="28" y="736" text-anchor="start" font-size="16" font-weight="500" fill="var(--muted)">Dashed arrows show replies. A remote model</text>
+<text x="28" y="760" text-anchor="start" font-size="16" font-weight="500" fill="var(--muted)">may receive context through the local client.</text>
+</svg>

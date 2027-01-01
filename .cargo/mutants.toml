@@ -1,0 +1,14 @@
+# cargo-mutants 設定。只放「等價突變」：改了行為也不會變、沒有測試能分辨的。
+# 每條都要寫理由；不是等價的就補測試，不要塞進來。
+exclude_re = [
+    # BLOCK is a positive I/O window size: 16*1024 -> 16+1024 changes read
+    # granularity, not selected records or bounded-tail semantics. Keep the
+    # chosen 16 KiB performance parameter; benchmark tuning separately.
+    'src/bot/pipeline/tail\.rs:10:29: replace \* with \+ in newest',
+    # reqwest 0.11 的 ClientBuilder::default() 就是 Self::new()，Client::builder()
+    # 也是 ClientBuilder::new()（reqwest-0.11.27 src/async_impl/client.rs）——兩者相同。
+    "telegram_client_builder -> reqwest11::ClientBuilder with Default::default\\(\\)",
+    # A smaller positive even chunk preserves every PCM sample and bounded memory.
+    # 16*1024 -> 16+1024 changes batching only (16384 -> 1040 bytes).
+    "src/bot/voice/pcm\\.rs:28:44: replace \\* with \\+ in Input<'_>::write",
+]

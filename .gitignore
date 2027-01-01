@@ -1,0 +1,38 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.last_activity
+.deploy_attempt
+logs/
+.needs_recovery
+.local/
+.worktrees/
+.restart_notify
+
+# Rust
+/target/
+Cargo.lock.bak
+**/*.rs.bk
+
+# PII guard: the match patterns are themselves the sensitive identifiers,
+# so the real list lives here (gitignored), not in the committed hook.
+.githooks/pii-patterns.local
+
+# cargo-mutants 手動跑的輸出
+mutants.out/
+mutants.out.old/
+
+/config.yaml
+*.pem
+*.pfx
+*.jks
+.env.*
+!.env.example
+*.key
+*.p12
+.gcal*
+gcal-sa.json
+privacy-terms.txt
+/graphify-out/
+/target-*/

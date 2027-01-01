@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>打給 kage</title>
+<style>
+  :root { color-scheme: light dark; --on: #c62828; --off: #2e7d32; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+         justify-content: center; gap: 24px; font-family: system-ui, sans-serif; overflow-x: hidden; }
+  #call { width: 60vmin; height: 60vmin; max-width: 260px; max-height: 260px; border: none; border-radius: 50%;
+          font-size: 28px; color: #fff; background: var(--off); touch-action: manipulation; }
+  #call.on { background: var(--on); }
+  #status { font-size: 18px; min-height: 1.5em; text-align: center; padding: 0 16px; }
+  #words { width: 90%; max-width: 480px; max-height: 30vh; overflow-y: auto; font-size: 14px; opacity: .8; }
+  #words p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<button id="call">打給 kage</button>
+<div id="status">按一下開始講話</div>
+<small>聲音會送到 Google，掛斷後逐字稿會傳到群組。</small>
+<div id="words"></div>
+<script>
+// Microphone → 16 kHz 16-bit PCM in 100 ms chunks. Averaging the samples that
+// fall into each output slot is a crude low-pass before dropping the rate.
+const MIC_WORKLET = `
+class Mic extends AudioWorkletProcessor {
+  constructor() { super(); this.step = sampleRate / 16000; this.pos = 0; this.sum = 0; this.count = 0;
+                  this.out = new Int16Array(1600); this.n = 0; }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (!ch) return true;
+    for (let i = 0; i < ch.length; i++) {
+      this.sum += ch[i]; this.count++; this.pos += 1;
+      if (this.pos >= this.step) {
+        this.pos -= this.step;
+        const s = Math.max(-1, Math.min(1, this.sum / this.count));
+        this.sum = 0; this.count = 0;
+        this.out[this.n++] = s < 0 ? s * 0x8000 : s * 0x7fff;
+        if (this.n === this.out.length) { this.port.postMessage(this.out.buffer.slice(0)); this.n = 0; }
+      }
+    }
+    return true;
+  }
+}
+registerProcessor('mic', Mic);`;
+
+const button = document.getElementById('call');
+const statusLine = document.getElementById('status');
+const words = document.getElementById('words');
+let ctx = null, ws = null, stream = null, wakeLock = null, playHead = 0, playing = [], live = false, call = 0;
+
+function say(text) { statusLine.textContent = text; }
+
+function note(who, text) {
+  const last = words.lastElementChild;
+  if (last && last.dataset.who === who) { last.textContent += text; }
+  else { const p = document.createElement('p'); p.dataset.who = who;
+         p.textContent = (who === 'kage' ? 'kage：' : '你：') + text; words.appendChild(p); }
+  words.scrollTop = words.scrollHeight;
+}
+
+// The model answers in 24 kHz 16-bit PCM; queue each chunk after the last.
+function play(buffer) {
+  const pcm = new Int16Array(buffer);
+  if (!pcm.length) return;
+  const audio = ctx.createBuffer(1, pcm.length, 24000);
+  const samples = audio.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) samples[i] = pcm[i] / 32768;
+  const source = ctx.createBufferSource();
+  source.buffer = audio;
+  source.connect(ctx.destination);
+  const at = Math.max(ctx.currentTime, playHead);
+  source.start(at);
+  playHead = at + audio.duration;
+  playing.push(source);
+  source.onended = () => { playing = playing.filter(s => s !== source); };
+}
+
+function stopPlaying() {
+  for (const s of playing) { try { s.stop(); } catch (e) {} }
+  playing = []; playHead = 0;
+}
+
+const ENDED = { time_limit: '時間到，已自動掛斷', hangup: '已掛斷', upstream_closed: '對方斷線了',
+                browser_gone: '已掛斷', error: '通話出錯' };
+
+function finish(text) {
+  live = false;
+  call++;
+  button.classList.remove('on'); button.textContent = '打給 kage';
+  if (text) say(text);
+  stopPlaying();
+  if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  if (ctx) { ctx.close(); ctx = null; }
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+
+async function start() {
+  // `call` changes on every hang-up: a start still awaiting something when
+  // the caller hangs up sees it and stops instead of reviving the call.
+  const mine = ++call;
+  live = true;
+  button.classList.add('on'); button.textContent = '掛斷';
+  say('連線中…');
+  // Created inside the tap, before any await, so the phone lets it play.
+  ctx = new AudioContext();
+  ctx.resume().catch(() => {});
+  let status = null;
+  try { status = await (await fetch('status', { cache: 'no-store' })).json(); } catch (e) {}
+  if (mine !== call) return;
+  if (!status || !status.ok) { finish(status && status.message || '連不上 kage'); return; }
+  let mic_stream;
+  try {
+    mic_stream = await navigator.mediaDevices.getUserMedia({ audio: {
+      echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  } catch (e) { if (mine === call) finish('拿不到麥克風：' + e.message); return; }
+  if (mine !== call) { mic_stream.getTracks().forEach(t => t.stop()); return; }
+  stream = mic_stream;
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([MIC_WORKLET], { type: 'application/javascript' })));
+  if (mine !== call) return;
+  const mic = new AudioWorkletNode(ctx, 'mic');
+  const mute = ctx.createGain(); mute.gain.value = 0;
+  ctx.createMediaStreamSource(stream).connect(mic).connect(mute).connect(ctx.destination);
+  try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  if (mine !== call) return;
+  const url = new URL('ws', location.href);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  // Every handler checks it still belongs to the current call: a socket from
+  // a call just hung up can close late and must not end the new one.
+  const socket = new WebSocket(url);
+  ws = socket;
+  socket.binaryType = 'arraybuffer';
+  let ready = false;
+  mic.port.onmessage = e => { if (ready && ws === socket && socket.readyState === WebSocket.OPEN) socket.send(e.data); };
+  socket.onmessage = e => {
+    if (ws !== socket) return;
+    if (typeof e.data !== 'string') { play(e.data); return; }
+    const m = JSON.parse(e.data);
+    if (m.type === 'ready') { ready = true; say('通話中，直接講話（最長 ' + m.max_minutes + ' 分鐘）'); }
+    else if (m.type === 'interrupted') stopPlaying();
+    else if (m.type === 'reconnecting') say('重新連線中…（這幾秒說的話會補送）');
+    else if (m.type === 'resumed') say('通話中，直接講話');
+    else if (m.type === 'transcript') note(m.who, m.text);
+    else if (m.type === 'ended') finish((ENDED[m.reason] || '通話結束') + (m.message ? '：' + m.message : ''));
+  };
+  socket.onclose = () => { if (ws === socket && live) finish('通話結束'); };
+  socket.onerror = () => { if (ws === socket && live) finish('連線中斷'); };
+}
+
+button.onclick = () => {
+  if (!live) { const mine = call + 1; start().catch(e => { if (call === mine) finish('出錯了：' + e.message); }); return; }
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'hangup' }));
+  finish('已掛斷');
+};
+</script>
+</body>
+</html>
